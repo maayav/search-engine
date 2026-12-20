@@ -13,14 +13,19 @@ def normalize(text, stem=True):
     return tokens
 
 def build_page_index(doc_id, terms):
-    # TODO: return {term: [doc_id, [positions]]} for this one document.
-    # Positions start at 0 and are counted after stop words are removed.
-    ...
+    # Collect all 0-based positions for each term in this single document
+    positions = {}
+    for pos, term in enumerate(terms):
+        positions.setdefault(term, []).append(pos)
+
+    # Wrap each term's positions with doc_id in the tutorial's posting format
+    return {term: [doc_id, pos_list] for term, pos_list in positions.items()}
+
 
 def merge(main_index, page_index):
-    # TODO: for each term, append its [doc_id, [positions]] to main_index[term],
-    # which is a list of such entries.
-    ...
+    # Append this document's [doc_id, [positions]] posting to each term's global list
+    for term, posting in page_index.items():
+        main_index.setdefault(term, []).append(posting)
 
 if __name__ == "__main__":
     toy = {1: "web retrieval web search information",
